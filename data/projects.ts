@@ -36,7 +36,7 @@ export const projects: Project[] = [
     shortTitle: "Memoroll",
     summary: "A photo booth SaaS: any Android phone or tablet and a printer become a booth that prints unlimited strips.",
     category: "SaaS",
-    tech: ["Android", "Cloudflare", "GSAP"],
+    tech: ["React Native", "Node.js", "PostgreSQL", "React", "Stripe"],
     demo: "https://memoroll.my/",
     slides: shots("memoroll", ["Homepage", "Features", "Strip designer"]),
     steps: [
