@@ -5,16 +5,15 @@ import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
 import { REVEAL } from "@/lib/motion";
 
 /**
- * The reference's SCROLL_INTO_VIEW action lists, one variant each:
- *   item    a-31  y 100% -> 0 + fade, 600ms outQuad
- *   fade    a-32  opacity, 500ms
- *   heading a-56  y 110% -> 0, 900ms easeInOutCubic
- *   block   a-5   y 100% -> 0, 900ms easeInOutCubic
- *   list    a-59  y 3% -> 0 + fade, 1300ms after 500ms, easeInOutCubic
- *   line    a-58  width 0 -> 100%, 1200ms easeInOutCubic
- * All fire once, when the element's top passes 85% of the viewport.
+ * Scroll-into-view entrances. Each fires once, when the element's top passes
+ * 85% of the viewport:
+ *   item     y 100% -> 0 + fade (short text)
+ *   fade     opacity only
+ *   heading  y 110% -> 0, meant for a line inside a .mask parent
+ *   rise     y 40px -> 0 + fade (cards and blocks)
+ *   line     scaleX 0 -> 1 (rules; give the element its own origin class)
  */
-export type RevealVariant = "item" | "fade" | "heading" | "block" | "list" | "line";
+export type RevealVariant = "item" | "fade" | "heading" | "rise" | "line";
 
 const build = (variant: RevealVariant) => {
   switch (variant) {
@@ -25,21 +24,10 @@ const build = (variant: RevealVariant) => {
         from: { yPercent: 110 },
         to: { yPercent: 0, duration: REVEAL.heading.dur, ease: REVEAL.heading.ease },
       };
-    case "block":
+    case "rise":
       return {
-        from: { yPercent: 100 },
-        to: { yPercent: 0, duration: REVEAL.block.dur, ease: REVEAL.block.ease },
-      };
-    case "list":
-      return {
-        from: { yPercent: 3, autoAlpha: 0 },
-        to: {
-          yPercent: 0,
-          autoAlpha: 1,
-          duration: REVEAL.list.dur,
-          delay: REVEAL.list.at,
-          ease: REVEAL.list.ease,
-        },
+        from: { y: REVEAL.rise.fromY, autoAlpha: 0 },
+        to: { y: 0, autoAlpha: 1, duration: REVEAL.rise.dur, ease: REVEAL.rise.ease },
       };
     case "line":
       return {
@@ -49,12 +37,7 @@ const build = (variant: RevealVariant) => {
     default:
       return {
         from: { yPercent: 100, autoAlpha: 0 },
-        to: {
-          yPercent: 0,
-          autoAlpha: 1,
-          duration: REVEAL.item.dur,
-          ease: REVEAL.item.ease,
-        },
+        to: { yPercent: 0, autoAlpha: 1, duration: REVEAL.item.dur, ease: REVEAL.item.ease },
       };
   }
 };
@@ -64,12 +47,15 @@ export function Reveal({
   className,
   as: Tag = "div",
   variant = "item",
+  delay = 0,
   id,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   as?: ElementType;
   variant?: RevealVariant;
+  /** Seconds; staggers siblings that enter together. */
+  delay?: number;
   id?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -79,13 +65,13 @@ export function Reveal({
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // gsap.context scopes and reverts every tween and ScrollTrigger created
-    // inside it, so StrictMode's double mount cannot leave a second trigger
-    // registered.
+    // gsap.context reverts every tween and ScrollTrigger made inside it, so
+    // StrictMode's double mount cannot leave a second trigger registered.
     const ctx = gsap.context(() => {
       const { from, to } = build(variant);
       gsap.fromTo(el, from, {
         ...to,
+        delay,
         scrollTrigger: { trigger: el, start: "top 85%", once: true },
         onComplete() {
           // Release the clip so descenders are not sheared at rest.
@@ -96,7 +82,7 @@ export function Reveal({
     }, el);
 
     return () => ctx.revert();
-  }, [variant]);
+  }, [variant, delay]);
 
   return (
     <Tag ref={ref} id={id} className={className}>

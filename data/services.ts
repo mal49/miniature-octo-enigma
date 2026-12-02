@@ -1,9 +1,15 @@
+import type { IconName } from "@/components/icons";
+
 export interface Service {
   id: string;
   title: string;
+  /** How a project page's CTA names this kind of work: "E-commerce builds start from…". */
+  builds: string;
+  icon: IconName;
   blurb: string;
   points: string[];
-  /** Shown as-is on /pricing. */
+  /** "From" for a starting price, "Price" when the figure is fixed or quoted. */
+  priceLabel: "From" | "Price";
   price: string;
 }
 
@@ -11,73 +17,92 @@ export const services: Service[] = [
   {
     id: "web",
     title: "Web apps & sites",
-    blurb:
-      "Custom builds in Next.js and React, from a one-page launch site to a full company website.",
-    points: [
-      "Marketing sites, landing pages, company profiles",
-      "Built to be fast, responsive and search-friendly",
-    ],
-    price: "From RM 1,000",
+    builds: "Web builds",
+    icon: "globe",
+    blurb: "Marketing sites, landing pages and company profiles.",
+    points: ["Next.js and React builds", "Fast and responsive", "Search-friendly"],
+    priceLabel: "From",
+    price: "RM 1,200",
   },
   {
     id: "payments",
     title: "E-commerce & payments",
-    blurb:
-      "Storefronts and checkouts wired into the payment rails Malaysians actually use.",
+    builds: "E-commerce builds",
+    icon: "cart",
+    blurb: "Online stores and checkouts that take local payments.",
     points: [
-      "FPX, DuitNow QR, cards and e-wallets",
-      "CHIP, Bayarcash and Xendit integrations",
-      "Webhook handling, receipts and reconciliation",
+      "FPX, DuitNow QR, cards, e-wallets",
+      "CHIP, Bayarcash or Xendit",
+      "Receipts and reconciliation",
     ],
-    price: "From RM 3,000",
+    priceLabel: "From",
+    price: "RM 2,500",
   },
   {
     id: "systems",
     title: "Custom systems",
-    blurb:
-      "Internal tools built around how your business actually runs.",
-    points: [
-      "Tracking and inventory systems",
-      "Booking systems, dashboards, admin panels",
-      "User accounts, roles and reports",
-    ],
-    price: "From RM 4,500",
+    builds: "Custom systems",
+    icon: "dashboard",
+    blurb: "Internal tools built around how your business runs.",
+    points: ["Tracking and inventory", "Bookings and dashboards", "User accounts and reports"],
+    priceLabel: "From",
+    price: "RM 5,000",
   },
   {
     id: "ai",
     title: "AI-integrated systems",
-    blurb:
-      "Custom systems with AI built into the workflow, not bolted on the side.",
+    builds: "AI-integrated systems",
+    icon: "cpu",
+    blurb: "Custom systems with AI built into the workflow.",
     points: [
-      "Chat and support assistants trained on your own content",
-      "Reading documents, receipts and forms automatically",
-      "Smart search and automated tasks",
+      "Assistants trained on your content",
+      "Reads documents and receipts",
+      "Smart search and automation",
     ],
-    price: "From RM 5,000",
+    priceLabel: "From",
+    price: "RM 5,000",
   },
   {
     id: "mobile",
     title: "Mobile & PWA",
-    blurb:
-      "Installable, offline-capable apps that feel native without an app-store queue.",
-    points: [
-      "Progressive web apps you can add to a home screen",
-      "Mobile-first layouts and touch interactions",
-      "Push notifications and offline caching",
-    ],
-    // ponytail: no figure given yet, swap in "From RM X" once set.
+    builds: "Mobile apps",
+    icon: "phone-device",
+    blurb: "Installable apps without an app-store queue.",
+    points: ["Add to home screen", "Works offline", "Push notifications"],
+    priceLabel: "Price",
     price: "On quote",
   },
-  {
-    id: "care",
-    title: "Maintenance & consulting",
-    blurb:
-      "Keep an existing site healthy, or get a second opinion before you commit to a build.",
-    points: [
-      "Monthly retainer for updates and fixes, or ad-hoc work by the hour",
-      "Performance, SEO and accessibility audits",
-      "Technical advice on stack and hosting choices",
-    ],
-    price: "RM 200 / month or RM 50 / hour",
-  },
 ];
+
+export const care = {
+  title: "Maintenance & consulting",
+  points: [
+    "Updates and fixes to your site",
+    "Performance, SEO and accessibility audits",
+    "Advice on stack and hosting choices",
+  ],
+  retainer: {
+    label: "Monthly retainer",
+    price: "RM 200",
+    unit: "/ month",
+    copy: "Regular updates and fixes every month, so the site stays healthy without you asking.",
+  },
+  hourly: {
+    label: "Pay as you go",
+    price: "RM 50",
+    unit: "/ hour",
+    copy: "Ad-hoc work by the hour, for one-off changes or a second opinion before you commit to a build.",
+  },
+} as const;
+
+export const pricingSteps = [
+  { n: "01", icon: "phone", title: "Short call", copy: "Tell me what you need, when you need it and your budget." },
+  { n: "02", icon: "file", title: "Fixed quote", copy: "You get one price in writing before any payment is taken." },
+  { n: "03", icon: "rocket", title: "Build & launch", copy: "I build it, launch it, and can keep it running after." },
+] as const satisfies readonly { n: string; icon: IconName; title: string; copy: string }[];
+
+/** The lowest quoted starting price, so the bento tile cannot drift from the cards. */
+export const startingPrice = services
+  .filter((s) => s.priceLabel === "From")
+  .map((s) => s.price)
+  .sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")))[0];

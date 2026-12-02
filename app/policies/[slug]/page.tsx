@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/footer";
-import { PageHeader } from "@/components/page-header";
+import { Nav } from "@/components/nav";
 import { policies } from "@/data/policies";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -25,17 +25,17 @@ export default async function PolicyPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader />
-      <main className="rule-b p-[var(--gutter)] pb-[86px] pt-[43px]">
-        <h1 className="t-display-sm mb-[14px]">{policy.title}</h1>
-        <p className="t-label mb-[43px]">Last updated {policy.updated}</p>
+      <Nav />
+      <main className="px-4 pb-16 pt-10 md:px-12 md:pb-24 md:pt-16">
+        <h1 className="t-mega text-[min(13vw,5rem)]">{policy.title}</h1>
+        <p className="t-eyebrow mt-4 text-ink-muted">Last updated {policy.updated}</p>
 
-        <div className="max-w-[64ch]">
+        <div className="mt-10 flex max-w-[46rem] flex-col gap-3 md:mt-14">
           {policy.sections.map((s) => (
-            <section key={s.heading} className="rule-t py-[14px]">
-              <h2 className="t-accent mb-[7px]">{s.heading}</h2>
+            <section key={s.heading} className="rounded-[1.125rem] bg-surface p-6">
+              <h2 className="text-[1.0625rem] font-semibold">{s.heading}</h2>
               {s.body.map((p) => (
-                <p key={p} className="t-copy mb-[7px]">
+                <p key={p} className="mt-2 text-[0.9375rem] leading-[1.55] text-ink-muted">
                   {p}
                 </p>
               ))}

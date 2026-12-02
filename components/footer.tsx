@@ -1,56 +1,78 @@
 import Link from "next/link";
-import { site } from "@/data/content";
+import { navLinks, site, socialLinks } from "@/data/content";
 import { policies } from "@/data/policies";
+import { Icon } from "@/components/icons";
+import { Reveal } from "@/components/reveal";
 
 export function Footer() {
   return (
-    <footer className="bg-[var(--paper)]">
-      {/* Business details and policies on every page: CHIP's merchant review
-          requires them to be visible on the live site. Raised above the
-          wordmark below: its glyph box overflows its 0.8 line-height upward
-          and would otherwise swallow clicks on these links. */}
-      <div className="t-label relative z-[1] flex flex-col gap-[14px] p-[var(--gutter)] md:flex-row md:items-end md:justify-between">
-        <address className="flex flex-col gap-[4px] not-italic">
-          <span>
-            {site.fullName} &middot; {site.entity}
-          </span>
-          <span>{site.address}</span>
-          <span>
-            <a href={`mailto:${site.email}`} className="hov tap">
+    <footer
+      id="contact"
+      className="mx-4 flex flex-col border-t border-paper pb-8 pt-12 md:mx-12 md:pt-16"
+    >
+      <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[2fr_1fr_1fr] md:gap-12">
+        <div className="col-span-2 flex flex-col items-start md:col-span-1">
+          <div className="mask">
+            <Reveal as="h2" variant="heading" className="text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] md:text-[2rem]">
+              Tell me what you’re building.
+            </Reveal>
+          </div>
+          <a href={`mailto:${site.email}`} className="group mt-4 flex items-center gap-1.5 text-[1.0625rem]">
+            <span className="underline decoration-1 underline-offset-[5px] transition-colors group-hover:text-flame">
               {site.email}
-            </a>{" "}
-            &middot;{" "}
-            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="hov tap">
-              {site.phone}
+            </span>
+            <Icon name="arrow-up-right" className="nudge-ur size-4" />
+          </a>
+        </div>
+
+        <FooterColumn title="Pages">
+          {navLinks
+            .filter((l) => l.label !== "Home")
+            .map((l) => (
+              <Link key={l.href} href={l.href} className="draw w-fit">
+                {l.label}
+              </Link>
+            ))}
+        </FooterColumn>
+
+        <FooterColumn title="Elsewhere">
+          {socialLinks.map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="draw w-fit">
+              {s.label}
             </a>
+          ))}
+        </FooterColumn>
+      </div>
+
+      {/* Business details and policies on every page: the payment gateway's
+          merchant review requires them to be visible on the live site. */}
+      <div className="mt-12 flex flex-col-reverse gap-6 text-[0.8125rem] leading-[1.6] text-ink-muted md:mt-16 md:flex-row md:items-end md:justify-between md:gap-8">
+        <address className="flex flex-col not-italic">
+          <span>
+            &copy; {new Date().getFullYear()} {site.fullName}
+            <span className="hidden md:inline"> &middot; {site.entity}</span>
           </span>
+          <span className="md:hidden">{site.entity}</span>
+          <span>{site.address}</span>
         </address>
 
-        <nav aria-label="Policies" className="flex flex-wrap gap-x-[14px] gap-y-[4px]">
+        <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-1">
           {policies.map((p) => (
-            <Link key={p.slug} href={`/policies/${p.slug}`} className="hov tap">
+            <Link key={p.slug} href={`/policies/${p.slug}`} className="draw transition-colors hover:text-ink">
               {p.title}
             </Link>
           ))}
         </nav>
       </div>
-
-      {/* Closing wordmark. Sized in vw rather than rem so it stays bled to
-          both gutters at every width — the point is the line filling the page,
-          which a fixed scale only manages at one viewport.
-
-          Deliberately not a Reveal: this is the last element in the document,
-          so its top never climbs past the 85%-of-viewport trigger line, and a
-          masked reveal here stays hidden forever. */}
-      <p className="whitespace-nowrap px-[var(--gutter)] pb-[var(--gutter)] text-[11.4vw] font-medium leading-[0.8] tracking-[-0.04em]">
-        {site.fullName}
-        {/* Inline, so it sits on the wordmark's baseline. Sized in vw like the
-            wordmark, or it stops fitting the row as the viewport narrows; on a
-            phone that size is unreadable, so it is dropped there. */}
-        <span className="ml-[0.5vw] hidden text-[1.1vw] font-normal tracking-normal md:inline">
-          &copy; {new Date().getFullYear()}
-        </span>
-      </p>
     </footer>
+  );
+}
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 text-[0.9375rem]">
+      <span className="t-eyebrow mb-1.5 text-ink-muted">{title}</span>
+      {children}
+    </div>
   );
 }

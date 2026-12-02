@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight } from "next/font/google";
+import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 // Lenis ships this and requires it: it sets html/body height to auto, contains
 // overscroll inside [data-lenis-prevent] scrollers, and kills pointer events on
 // iframes mid-scroll. Loaded before globals so our own rules still win.
@@ -13,8 +13,13 @@ const interTight = Inter_Tight({
   subsets: ["latin"],
   variable: "--font-inter-tight",
   display: "swap",
-  // 800 is the wordmark only. The rest of the site is 400/500.
-  weight: ["400", "500", "800"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -84,7 +89,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${interTight.variable} antialiased`}
+        className={`${interTight.variable} ${jetbrainsMono.variable} antialiased`}
       >
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
         {/* Direct child of <body>: mix-blend-difference only blends within its

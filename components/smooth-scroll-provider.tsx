@@ -6,7 +6,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 let instance: Lenis | null = null;
 
-/** The gallery overlay needs to stop/start the same instance the page uses. */
+/** The menu sheet needs to stop/start the same instance the page uses. */
 export const getLenis = () => instance;
 
 export function SmoothScrollProvider({
@@ -15,38 +15,11 @@ export function SmoothScrollProvider({
   children: React.ReactNode;
 }) {
   useEffect(() => {
-    // Every load starts on the hero. Two things otherwise land you mid-page,
-    // with the intro timeline playing over whatever section you were parked
-    // on: the browser restoring the previous offset on refresh, and the #hash
-    // the nav writes on every anchor click.
-    //
-    // `manual` kills the restore. The hash is handled at the source instead,
-    // in the click handler below: Next's router strips the fragment before
-    // hydration and re-applies it afterwards, so by the time this effect runs
-    // location.hash is already empty and there is nothing here to clear.
-    //
-    // This has to happen before Lenis is constructed: it reads the current
-    // offset on init and would smooth back down from wherever it read.
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    const toTop = () => window.scrollTo(0, 0);
-    toTop();
-    // Belt and braces for a load still in flight, where the fragment scroll
-    // can be queued behind hydration.
-    window.addEventListener("load", toTop, { once: true });
-
-    // Reduced motion skips Lenis entirely, but the reset above still applies,
-    // so this branch owns tearing its own listener down.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return () => window.removeEventListener("load", toTop);
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     // Default wrapper is window, so Lenis drives real native scrolling and
-    // ScrollTrigger's default scroller already reads correct values.
-    // lerp only. Lenis treats lerp and duration as mutually exclusive and
-    // prefers duration when both are given, so the old `duration: 1.2` here
-    // restarted a 1.2s eased animation on every wheel tick — which reads as
-    // lag, not smoothing. duration still belongs on scrollTo below, where a
-    // fixed travel time is exactly what is wanted.
+    // ScrollTrigger's default scroller already reads correct values. lerp only:
+    // Lenis prefers duration when both are set, which reads as lag on the wheel.
     const lenis = new Lenis({ lerp: 0.1 });
     instance = lenis;
 
@@ -56,30 +29,26 @@ export function SmoothScrollProvider({
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Lenis smooths the wheel but not anchor clicks — those stay native jumps
-    // unless handed to lenis.scrollTo.
+    // Lenis smooths the wheel but not link jumps. A link to a spot on the page
+    // already open ("#contact", "/#work" while on "/", "/" while on "/") glides
+    // there instead. Capture phase, so this runs before next/link's own handler,
+    // which then sees defaultPrevented and leaves the route alone.
     const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
-      const link = (e.target as Element)?.closest?.<HTMLAnchorElement>(
-        'a[href^="#"]'
-      );
-      const hash = link?.getAttribute("href");
-      if (!hash || hash === "#") return;
-      const target = document.querySelector(hash);
-      if (!target) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const link = (e.target as Element)?.closest?.<HTMLAnchorElement>("a[href]");
+      if (!link || link.target === "_blank") return;
+      const url = new URL(link.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+      const target = url.hash ? document.querySelector<HTMLElement>(url.hash) : 0;
+      if (target === null) return;
       e.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { duration: 1.2 });
-      // Deliberately no pushState of the hash. Writing it means a refresh
-      // after any nav click reloads onto that section, with the intro
-      // timeline playing over it — and the fragment jump is Next's, applied
-      // after hydration, so it cannot be undone from here. Not writing it is
-      // the only reliable way to always come back to the hero.
+      // force: the menu sheet stops Lenis while open, and its links land here.
+      lenis.scrollTo(target, { duration: 1.2, force: true });
     };
-    document.addEventListener("click", onClick);
+    document.addEventListener("click", onClick, true);
 
     return () => {
-      window.removeEventListener("load", toTop);
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
       lenis.off("scroll", ScrollTrigger.update);
       gsap.ticker.remove(tick);
       lenis.destroy();
