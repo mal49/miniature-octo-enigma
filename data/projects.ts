@@ -15,7 +15,11 @@ export interface Project {
   category: string;
   tech: string[];
   demo: string;
-  image: string;
+  /** Built for a client rather than as Neko Labz's own product. */
+  client?: boolean;
+  /** Spans two columns on the homepage grid. Keep the total cell count a multiple of three. */
+  featured?: boolean;
+  /** The first slide doubles as the card image on the homepage grid. */
   slides: Slide[];
   steps: { title: string; copy: string }[];
   /** Which service the CTA sells, by its id in data/services. */
@@ -29,6 +33,25 @@ const shots = (slug: string, captions: string[]): Slide[] =>
 
 export const projects: Project[] = [
   {
+    slug: "memoroll",
+    title: "Memoroll",
+    shortTitle: "Memoroll",
+    summary: "A photo booth SaaS: any Android phone or tablet and a printer become a booth that prints unlimited strips.",
+    category: "SaaS",
+    tech: ["Android", "Cloudflare", "GSAP"],
+    demo: "https://memoroll.my/",
+    featured: true,
+    slides: shots("memoroll", ["Homepage", "Features", "Strip designer"]),
+    steps: [
+      { title: "Pair the booth", copy: "Install the booth app on an Android device and link it with a code from the dashboard." },
+      { title: "Design the strip", copy: "Pick a layout or upload a frame, add names, the date and a logo, then send it to every booth." },
+      { title: "Shoot and print", copy: "Guests tap start, strike three poses and the strip prints, with unlimited prints on every plan." },
+      { title: "Share online", copy: "A QR code on each strip opens the guest's own photo page to save or email the photos." },
+    ],
+    service: "systems",
+    cta: "Want a SaaS like this?",
+  },
+  {
     slug: "photostrips",
     title: "Photostrips by dearguest",
     shortTitle: "Photostrips",
@@ -36,7 +59,6 @@ export const projects: Project[] = [
     category: "E-commerce",
     tech: ["React", "Cloudflare Workers", "Payments"],
     demo: "https://photostrips.dearguest.my/",
-    image: "/projects/photostrips.png",
     slides: shots("photostrips", ["Homepage", "Designs", "Collection and postage"]),
     steps: [
       { title: "Upload photos", copy: "Guests add their gig, festival or event shots from their phone." },
@@ -55,7 +77,6 @@ export const projects: Project[] = [
     category: "Booking system",
     tech: ["React", "TypeScript", "SQLite", "Cloudflare"],
     demo: "https://awapixie.com",
-    image: "/projects/new-hero.png",
     slides: shots("awapixie", ["Homepage", "Available gear", "Customer feedback"]),
     steps: [
       { title: "Browse the gear", copy: "Cameras and lenses listed with photos and day rates." },
@@ -67,6 +88,64 @@ export const projects: Project[] = [
     cta: "Want a booking system like this?",
   },
   {
+    slug: "milkyesmochi",
+    title: "Milkyesmochi Store",
+    shortTitle: "Milkyesmochi",
+    summary: "A Robux and Roblox item store where buyers pay in ringgit and the seller is paid only after delivery.",
+    category: "E-commerce",
+    tech: ["Next.js", "Cloudflare", "DuitNow QR"],
+    demo: "https://milkyesmochistore.my/",
+    client: true,
+    slides: shots("milkyesmochi", ["Homepage", "Services", "Payment held until delivery"]),
+    steps: [
+      { title: "Pick a package", copy: "Choose Robux or an item, and see your Roblox avatar to confirm the account." },
+      { title: "Pay in ringgit", copy: "Scan a DuitNow QR with any bank or e-wallet app." },
+      { title: "Seller delivers", copy: "A verified seller sends the Robux and uploads proof." },
+      { title: "Confirm receipt", copy: "Payment is held until the buyer confirms, then released to the seller." },
+    ],
+    service: "payments",
+    cta: "Want a store like this?",
+  },
+  {
+    slug: "clore",
+    title: "CLore Hair & Beauty",
+    shortTitle: "CLore",
+    summary: "An online store for a hair and scalp care brand, with the science behind every ingredient.",
+    category: "E-commerce",
+    tech: ["React", "Vite", "Railway"],
+    demo: "https://clore.my/",
+    client: true,
+    slides: shots("clore", ["Homepage", "Ingredient science", "Customer reviews"]),
+    steps: [
+      { title: "Shop the range", copy: "Browse treatments, cleansers and bundles, in English or Bahasa Melayu." },
+      { title: "Read the science", copy: "Each of the tonic's five active ingredients links to its research." },
+      { title: "Follow the journey", copy: "A 100-day routine with check-ins at day 1, 30 and 100." },
+      { title: "See results", copy: "Customer reviews with before-and-after photos." },
+    ],
+    service: "payments",
+    cta: "Want an online store like this?",
+  },
+  {
+    slug: "nuhea",
+    title: "Nuhéa Shilajit Gummies",
+    shortTitle: "Nuhéa",
+    summary: "A product site for Nuhéa's Himalayan shilajit gummies, from the formula to where to buy.",
+    category: "Product site",
+    tech: ["Next.js", "Railway"],
+    demo: "https://nuhea.my/",
+    featured: true,
+    client: true,
+    slides: shots("nuhea", ["Homepage", "The product", "The formula"]),
+    steps: [
+      { title: "Tell the story", copy: "A bold editorial page introduces the product and where the name comes from." },
+      { title: "Show the formula", copy: "Every ingredient is listed with its exact amount per gummy." },
+      { title: "List the events", copy: "An events calendar shows where to find the brand next." },
+      { title: "Send to checkout", copy: "Buy buttons go straight to Shopee and TikTok Shop." },
+    ],
+    service: "web",
+    cta: "Want a product site like this?",
+  },
+  {
     slug: "uitm-schedule",
     title: "UiTM Schedule",
     shortTitle: "UiTM Schedule",
@@ -74,7 +153,6 @@ export const projects: Project[] = [
     category: "Web app",
     tech: ["Next.js", "Next Router", "TypeScript"],
     demo: "https://uitm-timetable.vercel.app/",
-    image: "/projects/uitm-schedule.jpg",
     slides: shots("uitm-schedule", ["Homepage", "How it works", "FAQ"]),
     steps: [
       { title: "Search", copy: "Students look up their subjects and class groups." },
@@ -93,7 +171,6 @@ export const projects: Project[] = [
     category: "Community platform",
     tech: ["React", "Node.js", "Cloudflare", "SQLite"],
     demo: "https://ceritaAnon.xyz",
-    image: "/projects/cerita-Anon-sc.png",
     slides: shots("ceritaanon", ["Homepage", "Why it is safe", "On a phone"]),
     steps: [
       { title: "Write", copy: "Anyone posts a confession without signing up." },
@@ -112,7 +189,6 @@ export const projects: Project[] = [
     category: "PWA",
     tech: ["Next.js", "MDX", "Cloudflare", "TypeScript"],
     demo: "https://herday.xyz",
-    image: "/projects/Her-Day-conv-1.png",
     slides: shots("herday", ["Welcome screen", "On a phone"]),
     steps: [
       { title: "Install", copy: "Add it to the home screen straight from the browser." },
@@ -131,7 +207,6 @@ export const projects: Project[] = [
     category: "Web app",
     tech: ["Next.js", "TypeScript"],
     demo: "https://simple-weather-app-sigma-nine.vercel.app/",
-    image: "/projects/simple-weather-app.png",
     slides: shots("simple-weather", ["Homepage", "Kuala Lumpur forecast", "On a phone"]),
     steps: [
       { title: "Search", copy: "Type a city to find its weather." },

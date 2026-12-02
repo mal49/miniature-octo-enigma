@@ -29,15 +29,23 @@ export function Work() {
 
       <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-14 md:grid-cols-3 md:gap-x-4 md:gap-y-12">
         {projects.map((p, i) => (
-          <Reveal as="li" key={p.slug} variant="rise" delay={(i % 3) * 0.08}>
-            <Link href={`/work/${p.slug}`} className="group flex flex-col">
-              <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-surface md:rounded-[1.25rem]">
+          <Reveal
+            as="li"
+            key={p.slug}
+            variant="rise"
+            delay={(i % 3) * 0.08}
+            className={p.featured ? "md:col-span-2" : undefined}
+          >
+            <Link href={`/work/${p.slug}`} className="group flex h-full flex-col">
+              <span
+                className={`relative block aspect-[4/3] overflow-hidden rounded-xl bg-surface md:rounded-[1.25rem] ${p.featured ? "md:aspect-auto md:min-h-0 md:flex-1" : ""}`}
+              >
                 <Image
-                  src={p.image}
+                  src={p.slides[0].src}
                   alt={`Screenshot of ${p.title}`}
                   fill
-                  sizes="(max-width: 767px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:scale-[1.04]"
+                  sizes={p.featured ? "(max-width: 767px) 50vw, 66vw" : "(max-width: 767px) 50vw, 33vw"}
+                  className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:scale-[1.04]"
                 />
               </span>
               <span className="mt-3 flex items-baseline justify-between gap-3 md:mt-4">
@@ -51,6 +59,7 @@ export function Work() {
                 </span>
               </span>
               <span className="mt-1 text-xs text-ink-muted md:text-sm">
+                {p.client && <span className="text-ink">Client work · </span>}
                 <span className="md:hidden">{p.tech.slice(0, 2).join(" / ")}</span>
                 <span className="hidden md:inline">{p.tech.slice(0, 3).join(" / ")}</span>
               </span>

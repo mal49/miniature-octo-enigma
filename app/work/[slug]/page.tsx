@@ -31,7 +31,9 @@ export default async function ProjectPage({ params }: Props) {
   const project = projects[i];
   const next = projects[(i + 1) % projects.length];
   const service = services.find((s) => s.id === project.service);
-  const tags = [project.category, ...project.tech.slice(0, 2)].join(" · ");
+  const tags = [project.client ? "Client work" : null, project.category, ...project.tech.slice(0, 2)]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <>
@@ -118,7 +120,7 @@ export default async function ProjectPage({ params }: Props) {
             >
               <span className="relative h-[4.5rem] w-24 shrink-0 overflow-hidden rounded-[0.875rem] bg-surface md:h-[5.625rem] md:w-[7.5rem]">
                 <Image
-                  src={next.image}
+                  src={next.slides[0].src}
                   alt=""
                   fill
                   sizes="120px"
