@@ -6,6 +6,7 @@ import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
 import { EASE, INTRO } from "@/lib/motion";
 import { hero, site } from "@/data/content";
 import { Icon } from "@/components/icons";
+import { PrismLight } from "@/components/prism-light";
 
 /**
  * Wordmark row and the dark hero card. Entrance on every load: the two words
@@ -89,15 +90,18 @@ export function Hero() {
         className="relative mx-2 flex h-[600px] flex-col justify-between overflow-hidden rounded-[1.25rem] bg-ink text-surface md:mx-6 md:h-[640px] md:rounded-3xl"
       >
         <div data-light-wrap aria-hidden className="absolute inset-0">
-          <Image
-            data-light
-            src="/hero-prism.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-left md:object-center"
-          />
+          {/* The still shows first and stays as the fallback when WebGL is unavailable. */}
+          <div data-light className="absolute inset-0">
+            <Image
+              src="/hero-prism.webp"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-left md:object-center"
+            />
+            <PrismLight className="absolute inset-0 size-full" />
+          </div>
         </div>
 
         <ul className="relative grid grid-cols-2 gap-x-3 px-4 pt-1 md:grid-cols-4 md:gap-4 md:px-6 md:pt-2">
