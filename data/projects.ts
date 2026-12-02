@@ -56,6 +56,7 @@ export const projects: Project[] = [
     category: "E-commerce",
     tech: ["React", "Cloudflare Workers", "Payments"],
     demo: "https://photostrips.dearguest.my/",
+    client: true,
     slides: shots("photostrips", ["Homepage", "Designs", "Collection and postage"]),
     steps: [
       { title: "Upload photos", copy: "Guests add their gig, festival or event shots from their phone." },
@@ -74,6 +75,7 @@ export const projects: Project[] = [
     category: "Booking system",
     tech: ["React", "TypeScript", "SQLite", "Cloudflare"],
     demo: "https://awapixie.com",
+    client: true,
     slides: shots("awapixie", ["Homepage", "Available gear", "Customer feedback"]),
     steps: [
       { title: "Browse the gear", copy: "Cameras and lenses listed with photos and day rates." },
