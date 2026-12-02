@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
@@ -55,6 +56,41 @@ export function SmoothScrollProvider({
       if (instance === lenis) instance = null;
     };
   }, []);
+
+  // A route change while Lenis is still easing (the wheel was used just
+  // before the click) lets it carry on toward its old target and override
+  // Next's scroll-to-top, so a new page opened at the previous page's offset.
+  // Cut that motion on every route change: land on the #hash target or the
+  // top, or, for back/forward, wherever the browser restored.
+  const pathname = usePathname();
+  const firstRoute = useRef(true);
+  const popped = useRef(false);
+
+  useEffect(() => {
+    const onPop = () => {
+      popped.current = true;
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    const lenis = instance;
+    if (!lenis) return;
+    // Lenis still holds the previous page's scroll limit and would clamp to it.
+    lenis.resize();
+    if (popped.current) {
+      popped.current = false;
+      lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+      return;
+    }
+    const target = location.hash ? document.querySelector<HTMLElement>(location.hash) : null;
+    lenis.scrollTo(target ?? 0, { immediate: true, force: true });
+  }, [pathname]);
 
   return <>{children}</>;
 }
