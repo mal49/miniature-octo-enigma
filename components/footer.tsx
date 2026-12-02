@@ -53,7 +53,7 @@ export function Footer() {
             <span className="hidden md:inline"> &middot; {site.entity}</span>
           </span>
           <span className="md:hidden">{site.entity}</span>
-          <span>{site.address}</span>
+          <span>{site.region}</span>
         </address>
 
         <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-1">

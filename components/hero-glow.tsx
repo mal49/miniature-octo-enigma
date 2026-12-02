@@ -8,16 +8,20 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
 /**
- * A rainbow arc rising from the bottom-left corner, as in the hero still: red
- * on the outer edge through violet on the inner, smoky and grainy. The arc
- * sways, its density drifts, its spectrum shimmers, and it leans toward the
- * pointer.
+ * A slow ember glow drawn in the hero's four colours (ink, ember, flame,
+ * peach) with ordered 4x4 Bayer dithering, like a 1-bit screen. Two warm
+ * blobs drift over a smoky field, and the pointer brightens the area under it.
+ * The bottom-left stays dark so the white headline keeps its contrast.
+ *
+ * Each canvas pixel is one dither cell; CSS scales it up with nearest-neighbour
+ * sampling, so the pattern stays crisp at any device pixel ratio.
  */
 const FRAG = `
 precision mediump float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uPointer;
+uniform float uHover;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -34,7 +38,7 @@ float noise(vec2 p) {
 
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 4; i++) {
     v += a * noise(p);
     p = p * 2.02 + vec2(1.7, 9.2);
     a *= 0.5;
@@ -42,59 +46,55 @@ float fbm(vec2 p) {
   return v;
 }
 
-float stop(float s, float at, float w) { float k = (s - at) / w; return exp(-k * k); }
-
-// 0 = outer edge (red) -> 1 = inner edge (violet)
-vec3 spectrum(float s) {
-  return vec3(0.95, 0.13, 0.07) * stop(s, 0.04, 0.15)
-       + vec3(1.00, 0.42, 0.06) * stop(s, 0.24, 0.12)
-       + vec3(0.88, 0.74, 0.16) * stop(s, 0.41, 0.10)
-       + vec3(0.28, 0.62, 0.30) * stop(s, 0.57, 0.12)
-       + vec3(0.20, 0.30, 0.78) * stop(s, 0.75, 0.12)
-       + vec3(0.52, 0.22, 0.72) * stop(s, 0.94, 0.14);
-}
+float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   float t = uTime;
-
-  vec2 p = uv + uPointer * 0.04;
-  vec2 warp = vec2(fbm(p * vec2(2.0, 3.0) + t * 0.05), fbm(p * vec2(2.0, 3.0) - t * 0.04 + 3.1));
-  p += (warp - 0.5) * 0.12;
-
-  float x = p.x;
-  float sway = 0.035 * sin(x * 3.2 + t * 0.35) + 0.02 * sin(x * 6.1 - t * 0.5);
-  float center = 0.02 + 1.05 * x - 0.5 * x * x + sway;
-  float width = mix(0.17, 0.32, clamp(x, 0.0, 1.0));
-  float d = (p.y - center) / width;
-
-  float density = fbm(p * vec2(4.0, 6.0) + vec2(t * 0.08, -t * 0.03));
-  float s = clamp(0.5 - d * 0.5 + (density - 0.5) * 0.18 + 0.03 * sin(t * 0.2), 0.0, 1.0);
-  float band = exp(-d * d * 1.15);
-  float along = smoothstep(1.0, 0.1, x);
-
-  vec3 col = spectrum(s) * band * along * (0.4 + 0.85 * density);
-  col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 0.85);
-
   float aspect = uRes.x / uRes.y;
-  float corner = exp(-length(uv * vec2(aspect * 0.55, 1.0)) * 5.0);
-  col += vec3(0.95, 0.78, 0.98) * corner * 0.4;
+  vec2 p = vec2(uv.x * aspect, uv.y);
 
-  col += vec3(0.04, 0.035, 0.035);
-  col += (hash(gl_FragCoord.xy + fract(t * 7.0) * 917.0) - 0.5) * 0.075;
+  // 0 on a landscape card, 1 on a portrait (phone) card.
+  float portrait = smoothstep(1.2, 0.8, aspect);
+
+  vec2 b1 = vec2(0.62 * aspect + 0.22 * aspect * sin(t * 0.21), mix(0.52, 0.76, portrait) + 0.12 * cos(t * 0.17));
+  vec2 b2 = vec2(0.85 * aspect + 0.12 * aspect * cos(t * 0.15), mix(0.78, 0.9, portrait) + 0.08 * sin(t * 0.23));
+  float spread = mix(1.0, 2.6, portrait);
+  float v = 0.6 * exp(-dot(p - b1, p - b1) * 3.5 * spread)
+          + 0.4 * exp(-dot(p - b2, p - b2) * 6.0 * spread)
+          + 0.2 * fbm(p * 2.0 + t * 0.05);
+
+  vec2 m = vec2((uPointer.x + 0.5) * aspect, uPointer.y + 0.5);
+  v += uHover * 0.5 * exp(-dot(p - m, p - m) * 12.0);
+
+  // Keep the headline in ink and ember: the bottom-left corner on a wide card,
+  // the whole lower half on a phone, where the copy spans the full width.
+  float wide = 0.35 + 0.65 * smoothstep(0.1, 0.75, length((uv - vec2(0.05, 0.0)) * vec2(1.2, 1.0)));
+  float tall = 0.2 + 0.8 * smoothstep(0.42, 0.72, uv.y);
+  v *= mix(wide, tall, portrait);
+
+  v = clamp(v, 0.0, 0.999) * 3.0;
+  float level = floor(v) + step(bayer4(gl_FragCoord.xy), fract(v));
+
+  vec3 ink = vec3(0.035, 0.032, 0.032);
+  vec3 ember = vec3(0.165, 0.047, 0.008);
+  vec3 flame = vec3(1.0, 0.302, 0.051);
+  vec3 peach = vec3(1.0, 0.827, 0.612);
+  vec3 col = level < 0.5 ? ink : level < 1.5 ? ember : level < 2.5 ? flame : peach;
   gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-/** Rendered below device resolution: the light is soft, and grain hides the upscale. */
-const RENDER_SCALE = 0.75;
+/** CSS pixels per dither cell. */
+const CELL = 3;
 
-export function PrismLight({ className }: { className?: string }) {
+export function HeroGlow({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+    const gl = canvas?.getContext("webgl", { antialias: false });
     if (!canvas || !gl) return;
 
     const compile = (type: number, src: string) => {
@@ -105,8 +105,8 @@ export function PrismLight({ className }: { className?: string }) {
     };
     const vs = compile(gl.VERTEX_SHADER, VERT);
     const fs = compile(gl.FRAGMENT_SHADER, FRAG);
-    const prog = gl.createProgram()!;
     if (!vs || !fs) return;
+    const prog = gl.createProgram()!;
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
@@ -123,11 +123,11 @@ export function PrismLight({ className }: { className?: string }) {
     const uRes = gl.getUniformLocation(prog, "uRes");
     const uTime = gl.getUniformLocation(prog, "uTime");
     const uPointer = gl.getUniformLocation(prog, "uPointer");
+    const uHover = gl.getUniformLocation(prog, "uHover");
 
     const resize = () => {
-      const scale = Math.min(window.devicePixelRatio, 2) * RENDER_SCALE;
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
-      canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+      canvas.width = Math.max(1, Math.round(canvas.clientWidth / CELL));
+      canvas.height = Math.max(1, Math.round(canvas.clientHeight / CELL));
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
     };
@@ -135,8 +135,11 @@ export function PrismLight({ className }: { className?: string }) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    const pointer = { x: 0, y: 0, h: 0, tx: 0, ty: 0, th: 0 };
     const draw = (seconds: number) => {
       gl.uniform1f(uTime, seconds);
+      gl.uniform2f(uPointer, pointer.x, pointer.y);
+      gl.uniform1f(uHover, pointer.h);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const reveal = () => {
@@ -145,17 +148,21 @@ export function PrismLight({ className }: { className?: string }) {
 
     // Reduced motion: one still frame, then nothing runs.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gl.uniform2f(uPointer, 0, 0);
       draw(12);
       reveal();
       return () => ro.disconnect();
     }
 
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointer = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
-      pointer.tx = (e.clientX - r.left) / r.width - 0.5;
-      pointer.ty = 0.5 - (e.clientY - r.top) / r.height;
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      pointer.th = inside ? 1 : 0;
+      if (inside) {
+        pointer.tx = x - 0.5;
+        pointer.ty = 0.5 - y;
+      }
     };
     if (window.matchMedia("(pointer: fine)").matches) {
       window.addEventListener("pointermove", onPointer, { passive: true });
@@ -165,9 +172,9 @@ export function PrismLight({ className }: { className?: string }) {
     let visible = true;
     const start = performance.now();
     const frame = (now: number) => {
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
-      gl.uniform2f(uPointer, pointer.x, pointer.y);
+      pointer.x += (pointer.tx - pointer.x) * 0.08;
+      pointer.y += (pointer.ty - pointer.y) * 0.08;
+      pointer.h += (pointer.th - pointer.h) * 0.05;
       draw((now - start) / 1000 + 12);
       raf = requestAnimationFrame(frame);
     };
@@ -207,7 +214,7 @@ export function PrismLight({ className }: { className?: string }) {
       ref={canvasRef}
       aria-hidden
       className={className}
-      style={{ opacity: 0, transition: "opacity 0.8s ease" }}
+      style={{ opacity: 0, transition: "opacity 0.8s ease", imageRendering: "pixelated" }}
     />
   );
 }

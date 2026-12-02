@@ -8,6 +8,8 @@ export const site = {
   city: "Malaysia",
   entity: "SSM 202603210521 (IP0630481-A)",
   address: "Kg Belukut, Jalan Bebuloh Darat, W.P. Labuan, Malaysia",
+  /** Shown in the footer; the full address stays in the privacy policy. */
+  region: "W.P. Labuan, Malaysia",
   email: "ikhmalhanif60@gmail.com",
   phone: "+60 12-817 6934",
   whatsapp: "https://wa.me/60128176934",
@@ -31,7 +33,6 @@ export const socialLinks = [
 ] as const;
 
 export const hero = {
-  tabs: ["Web apps", "E-commerce", "Custom systems", "Mobile & PWA"],
   eyebrow: "Built with love",
   headline: "Small businesses, shipped on the open web.",
 } as const;

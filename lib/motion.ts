@@ -12,7 +12,6 @@ export const INTRO = {
   wordmark: { at: 0, dur: 1.0, stagger: 0.08 },
   card: { at: 0.35, dur: 1.2 },
   image: { at: 0.35, dur: 1.8, fromScale: 1.15 },
-  tabs: { at: 0.9, dur: 0.7, stagger: 0.06 },
   copy: { at: 1.0, dur: 0.8, stagger: 0.08 },
 } as const;
 

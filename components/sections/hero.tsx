@@ -6,12 +6,12 @@ import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
 import { EASE, INTRO } from "@/lib/motion";
 import { hero, site } from "@/data/content";
 import { Icon } from "@/components/icons";
-import { PrismLight } from "@/components/prism-light";
+import { HeroGlow } from "@/components/hero-glow";
 
 /**
  * Wordmark row and the dark hero card. Entrance on every load: the two words
  * rise out of their masks, the card unclips upward while its light settles
- * from a zoom, then the tabs and copy follow. While scrolling past, the light
+ * from a zoom, then the copy follows. While scrolling past, the light
  * drifts slower than the card for a little depth.
  */
 export function Hero() {
@@ -52,11 +52,6 @@ export function Hero() {
           INTRO.image.at
         )
         .from(
-          "[data-tab]",
-          { y: 16, autoAlpha: 0, duration: INTRO.tabs.dur, stagger: INTRO.tabs.stagger, ease: EASE.outCubic },
-          INTRO.tabs.at
-        )
-        .from(
           "[data-copy]",
           { y: 24, autoAlpha: 0, duration: INTRO.copy.dur, stagger: INTRO.copy.stagger, ease: EASE.outCubic },
           INTRO.copy.at
@@ -87,34 +82,14 @@ export function Hero() {
 
       <div
         data-card
-        className="relative mx-2 flex h-[600px] flex-col justify-between overflow-hidden rounded-[1.25rem] bg-ink text-surface md:mx-6 md:h-[640px] md:rounded-3xl"
+        className="relative mx-2 flex h-[600px] flex-col justify-end overflow-hidden rounded-[1.25rem] bg-ink text-surface md:mx-6 md:h-[640px] md:rounded-3xl"
       >
         <div data-light-wrap aria-hidden className="absolute inset-0">
-          {/* The still shows first and stays as the fallback when WebGL is unavailable. */}
+          {/* Without WebGL the card keeps its plain ink ground. */}
           <div data-light className="absolute inset-0">
-            <Image
-              src="/hero-prism.webp"
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-left md:object-center"
-            />
-            <PrismLight className="absolute inset-0 size-full" />
+            <HeroGlow className="absolute inset-0 size-full" />
           </div>
         </div>
-
-        <ul className="relative grid grid-cols-2 gap-x-3 px-4 pt-1 md:grid-cols-4 md:gap-4 md:px-6 md:pt-2">
-          {hero.tabs.map((t) => (
-            <li
-              data-tab
-              key={t}
-              className="flex h-10 items-center justify-center border-b border-ink-muted text-[0.8125rem] font-medium md:h-12 md:text-[0.9375rem]"
-            >
-              {t}
-            </li>
-          ))}
-        </ul>
 
         <div className="relative flex flex-col gap-6 px-4 pb-4 md:flex-row md:items-end md:justify-between md:px-6 md:pb-6">
           <div className="flex flex-col">
