@@ -1,6 +1,8 @@
 export const site = {
   name: "Neko Labz",
   fullName: "Neko Labz Solutions",
+  /** Canonical origin: share cards and canonical links resolve against it. */
+  url: "https://nekolabz.my",
   author: "Ikhmal Hanif",
   /** How the founder signs the contact chip. */
   firstName: "Ikhmal",

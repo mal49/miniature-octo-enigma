@@ -54,10 +54,10 @@ the same as the project name in the dashboard.
 ## 5. Custom domain
 
 1. Project → **Custom domains** → **Set up a custom domain**.
-2. Enter `www.ikhmalhanif.xyz` (the URL used for `metadataBase` in `app/layout.tsx`).
+2. Enter `nekolabz.my` (`site.url` in `data/content.ts`, which `metadataBase` in `app/layout.tsx` uses).
 3. If the domain's DNS is on Cloudflare, the CNAME record is created for you. If not, add a
    `CNAME www → <project>.pages.dev` record at your DNS provider.
-4. For the bare domain (`ikhmalhanif.xyz`), the zone must be on Cloudflare. Add it as a second
+4. For the bare domain, the zone must be on Cloudflare. Add it as a second
    custom domain, or use a Redirect Rule to send it to `www`.
 
 SSL certificates are issued automatically.

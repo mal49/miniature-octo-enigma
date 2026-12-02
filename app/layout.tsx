@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.ikhmalhanif.xyz"),
+  metadataBase: new URL(site.url),
   title: {
     default: `${site.fullName} · Full-Stack Web Development, Malaysia`,
     template: `%s | ${site.name}`,
@@ -38,13 +38,13 @@ export const metadata: Metadata = {
     "FPX DuitNow",
     "Freelance web developer",
   ],
-  authors: [{ name: site.author, url: "https://www.ikhmalhanif.xyz" }],
+  authors: [{ name: site.author, url: site.url }],
   creator: site.author,
   publisher: site.fullName,
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://www.ikhmalhanif.xyz",
+    url: site.url,
     images: [
       {
         url: "/og-neko-labz.png",
