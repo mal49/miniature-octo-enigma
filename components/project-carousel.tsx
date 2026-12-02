@@ -8,18 +8,8 @@ import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** The screenshot, zoomed onto a slide's detail when it has one. */
-function Shot({ src, slide, sizes }: { src: string; slide: Slide; sizes: string }) {
-  return (
-    <Image
-      src={src}
-      alt=""
-      fill
-      sizes={sizes}
-      className="object-cover object-top"
-      style={slide.zoom ? { transform: `scale(${slide.zoom})`, transformOrigin: slide.focus } : undefined}
-    />
-  );
+function Shot({ slide, sizes }: { slide: Slide; sizes: string }) {
+  return <Image src={slide.src} alt="" fill sizes={sizes} className="object-cover object-top" />;
 }
 
 /**
@@ -27,7 +17,7 @@ function Shot({ src, slide, sizes }: { src: string; slide: Slide; sizes: string 
  * work without a gesture library. The arrows and thumbnails scroll the track;
  * the track's position decides which slide is current.
  */
-export function ProjectCarousel({ image, slides, title }: { image: string; slides: Slide[]; title: string }) {
+export function ProjectCarousel({ slides, title }: { slides: Slide[]; title: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const many = slides.length > 1;
@@ -71,7 +61,7 @@ export function ProjectCarousel({ image, slides, title }: { image: string; slide
               many ? "w-[85%] md:w-[72%]" : "w-full"
             )}
           >
-            <Shot src={image} slide={s} sizes="(max-width: 767px) 85vw, 72vw" />
+            <Shot slide={s} sizes="(max-width: 767px) 85vw, 72vw" />
           </div>
         ))}
       </div>
@@ -98,7 +88,7 @@ export function ProjectCarousel({ image, slides, title }: { image: string; slide
                   i === index ? "border-ink" : "border-transparent opacity-50 hover:opacity-100"
                 )}
               >
-                <Shot src={image} slide={s} sizes="96px" />
+                <Shot slide={s} sizes="96px" />
               </button>
             ))}
           </div>

@@ -1,10 +1,7 @@
-/** One view in a project's carousel: the screenshot, optionally zoomed onto a detail. */
+/** One view in a project's carousel: a screenshot of the live site. */
 export interface Slide {
+  src: string;
   caption: string;
-  /** Scale applied to the screenshot. 1 shows the whole page. */
-  zoom?: number;
-  /** CSS position the zoom grows from, e.g. "45% 40%". */
-  focus?: string;
 }
 
 export interface Project {
@@ -26,7 +23,9 @@ export interface Project {
   cta: string;
 }
 
-const homepage: Slide[] = [{ caption: "Homepage" }];
+/** Screenshots live at /projects/<slug>/1.webp, 2.webp… in caption order. */
+const shots = (slug: string, captions: string[]): Slide[] =>
+  captions.map((caption, i) => ({ src: `/projects/${slug}/${i + 1}.webp`, caption }));
 
 export const projects: Project[] = [
   {
@@ -38,11 +37,7 @@ export const projects: Project[] = [
     tech: ["React", "Cloudflare Workers", "Payments"],
     demo: "https://photostrips.dearguest.my/",
     image: "/projects/photostrips.png",
-    slides: [
-      { caption: "Homepage" },
-      { caption: "Headline detail", zoom: 1.8, focus: "45% 45%" },
-      { caption: "Order actions", zoom: 3.4, focus: "47% 88%" },
-    ],
+    slides: shots("photostrips", ["Homepage", "Designs", "Collection and postage"]),
     steps: [
       { title: "Upload photos", copy: "Guests add their gig, festival or event shots from their phone." },
       { title: "Pick a template", copy: "Each event has its own photostrip design." },
@@ -61,7 +56,7 @@ export const projects: Project[] = [
     tech: ["React", "TypeScript", "SQLite", "Cloudflare"],
     demo: "https://awapixie.com",
     image: "/projects/new-hero.png",
-    slides: homepage,
+    slides: shots("awapixie", ["Homepage", "Available gear", "Customer feedback"]),
     steps: [
       { title: "Browse the gear", copy: "Cameras and lenses listed with photos and day rates." },
       { title: "Check availability", copy: "Booked dates update in real time, so nothing is double-rented." },
@@ -80,7 +75,7 @@ export const projects: Project[] = [
     tech: ["Next.js", "Next Router", "TypeScript"],
     demo: "https://uitm-timetable.vercel.app/",
     image: "/projects/uitm-schedule.jpg",
-    slides: homepage,
+    slides: shots("uitm-schedule", ["Homepage", "How it works", "FAQ"]),
     steps: [
       { title: "Search", copy: "Students look up their subjects and class groups." },
       { title: "Arrange", copy: "Pick the groups that fit and see clashes straight away." },
@@ -99,7 +94,7 @@ export const projects: Project[] = [
     tech: ["React", "Node.js", "Cloudflare", "SQLite"],
     demo: "https://ceritaAnon.xyz",
     image: "/projects/cerita-Anon-sc.png",
-    slides: homepage,
+    slides: shots("ceritaanon", ["Homepage", "Why it is safe", "On a phone"]),
     steps: [
       { title: "Write", copy: "Anyone posts a confession without signing up." },
       { title: "Moderate", copy: "Every post passes automated checks before it goes live." },
@@ -118,7 +113,7 @@ export const projects: Project[] = [
     tech: ["Next.js", "MDX", "Cloudflare", "TypeScript"],
     demo: "https://herday.xyz",
     image: "/projects/Her-Day-conv-1.png",
-    slides: homepage,
+    slides: shots("herday", ["Welcome screen", "On a phone"]),
     steps: [
       { title: "Install", copy: "Add it to the home screen straight from the browser." },
       { title: "Log", copy: "Record periods and symptoms in a couple of taps." },
@@ -137,7 +132,7 @@ export const projects: Project[] = [
     tech: ["Next.js", "TypeScript"],
     demo: "https://simple-weather-app-sigma-nine.vercel.app/",
     image: "/projects/simple-weather-app.png",
-    slides: homepage,
+    slides: shots("simple-weather", ["Homepage", "Kuala Lumpur forecast", "On a phone"]),
     steps: [
       { title: "Search", copy: "Type a city to find its weather." },
       { title: "Fetch", copy: "Live conditions come from a weather API." },

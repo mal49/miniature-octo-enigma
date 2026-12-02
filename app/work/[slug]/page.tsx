@@ -69,7 +69,7 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         <Reveal variant="fade">
-          <ProjectCarousel image={project.image} slides={project.slides} title={project.shortTitle} />
+          <ProjectCarousel slides={project.slides} title={project.shortTitle} />
         </Reveal>
 
         <section aria-labelledby="does-title" className="flex flex-col px-4 pt-14 md:px-12 md:pt-[4.5rem]">
