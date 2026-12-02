@@ -17,8 +17,6 @@ export interface Project {
   demo: string;
   /** Built for a client rather than as Neko Labz's own product. */
   client?: boolean;
-  /** Spans two columns on the homepage grid. Keep the total cell count a multiple of three. */
-  featured?: boolean;
   /** The first slide doubles as the card image on the homepage grid. */
   slides: Slide[];
   steps: { title: string; copy: string }[];
@@ -40,7 +38,6 @@ export const projects: Project[] = [
     category: "SaaS",
     tech: ["Android", "Cloudflare", "GSAP"],
     demo: "https://memoroll.my/",
-    featured: true,
     slides: shots("memoroll", ["Homepage", "Features", "Strip designer"]),
     steps: [
       { title: "Pair the booth", copy: "Install the booth app on an Android device and link it with a code from the dashboard." },
@@ -133,7 +130,6 @@ export const projects: Project[] = [
     category: "Product site",
     tech: ["Next.js", "Railway"],
     demo: "https://nuhea.my/",
-    featured: true,
     client: true,
     slides: shots("nuhea", ["Homepage", "The product", "The formula"]),
     steps: [
